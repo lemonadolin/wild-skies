@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0d1d1d">
+  <meta name="description" content="Wild Skies is a small 2D bow-and-arrow game. Shoot birds, chain hits, and chase a high score in 60 seconds.">
+  <title>Wild Skies — Bird Hunt</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23102a2a'/%3E%3Cpath d='M12 46 L48 14' stroke='%23ffcf7a' stroke-width='5' stroke-linecap='round'/%3E%3Cpath d='M48 14 L36 16 M48 14 L46 26' stroke='%23ffcf7a' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <main class="page">
+    <div class="game-shell" id="gameShell" data-state="menu">
+
+      <section class="stage" id="stage" data-state="menu" aria-label="Wild Skies bird hunting game">
+
+        <canvas id="game" aria-label="Game area. Aim at the birds, hold to draw the bow, and release to shoot."></canvas>
+
+        <div class="hud" id="hud" aria-hidden="true">
+          <div class="hud-item" id="hudTimeBox">
+            <span class="hud-label">Time</span>
+            <span class="hud-value" id="hudTime">1:00</span>
+          </div>
+          <div class="hud-item score">
+            <span class="hud-label">Score</span>
+            <span class="hud-value" id="hudScore">0</span>
+            <span class="hud-sub" id="hudBest">Best 0</span>
+          </div>
+          <div class="hud-item" id="hudComboBox">
+            <span class="hud-label">Combo</span>
+            <span class="hud-value" id="hudCombo">×1</span>
+          </div>
+          <div class="hud-item arrows" id="hudArrowsBox">
+            <span class="hud-label">Arrows</span>
+            <div class="hud-arrow-row">
+              <span class="hud-value" id="hudArrows">12</span>
+              <div class="pips" id="hudPips" aria-hidden="true"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hint" id="hint">Hold to draw <span>·</span> Release to loose</div>
+
+        <div class="game-controls" id="gameControls">
+          <button class="icon-btn" id="pauseBtn" type="button" aria-label="Pause game" title="Pause (P)" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>
+          </button>
+          <button class="icon-btn" id="soundBtn" type="button" aria-label="Mute sound" aria-pressed="false" title="Mute sound (M)">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 9.5v5h3.5L12 18V6L7.5 9.5H4z" fill="currentColor" stroke="none"/>
+              <path class="waves" d="M15.5 9a4.5 4.5 0 010 6M18 6.5a8 8 0 010 11"/>
+              <path class="slash" d="M5 5l14 14"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="overlay show" id="startScreen" aria-hidden="false">
+          <div class="card start-card" role="dialog" aria-modal="true" aria-labelledby="gameTitle">
+            <p class="eyebrow">A 60-second hunt</p>
+            <h1 id="gameTitle">Wild <em>Skies</em></h1>
+            <p class="tagline">Lead your shots, drop the birds, and chase a high score before the light fades.</p>
+            <p class="compact-hint" id="compactHint">Aim. Hold to draw. Release to shoot.</p>
+            <ul class="tips" aria-label="How to play">
+              <li><span class="tip-key">Aim</span><span id="tipAim">Move your mouse or finger</span></li>
+              <li><span class="tip-key">Shoot</span><span id="tipShoot">Hold to draw, release to loose</span></li>
+              <li><span class="tip-key">Score</span><span>Chain hits for a bigger multiplier</span></li>
+            </ul>
+            <button class="btn primary" id="startBtn" type="button">Start the hunt <span aria-hidden="true">→</span></button>
+            <p class="foot-note" id="footNote">12 arrows · 60 seconds · Keyboard: W/S aim, Space shoots</p>
+          </div>
+        </div>
+
+        <div class="overlay" id="pauseScreen" aria-hidden="true">
+          <div class="card small-card" role="dialog" aria-modal="true" aria-labelledby="pauseTitle">
+            <p class="eyebrow">Paused</p>
+            <h2 id="pauseTitle">The flock waits.</h2>
+            <p class="tagline">Take a breath. The timer is stopped.</p>
+            <div class="button-row">
+              <button class="btn primary" id="resumeBtn" type="button">Resume</button>
+              <button class="btn ghost" id="restartBtn" type="button">Restart hunt</button>
+            </div>
+            <button class="text-btn" id="quitBtn" type="button">Back to title</button>
+          </div>
+        </div>
+
+        <div class="overlay" id="overScreen" aria-hidden="true">
+          <div class="card over-card" role="dialog" aria-modal="true" aria-labelledby="overTitle">
+            <p class="eyebrow">Hunt complete</p>
+            <h2 id="overTitle">Fine shooting.</h2>
+            <div class="final-score"><span id="finalScore">0</span><span class="new-best" id="newBest" hidden>New best</span></div>
+            <p class="reason" id="overReason">Time ran out.</p>
+            <dl class="stats">
+              <div><dt>Birds hit</dt><dd id="statHits">0</dd></div>
+              <div><dt>Accuracy</dt><dd id="statAccuracy">0%</dd></div>
+              <div><dt>Best streak</dt><dd id="statStreak">0</dd></div>
+            </dl>
+            <div class="button-row">
+              <button class="btn primary" id="againBtn" type="button">Hunt again</button>
+              <button class="btn ghost" id="titleBtn" type="button">Back to title</button>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <div class="touch-controls" id="touchControls" aria-label="Touch controls">
+        <div class="touch-aim" role="group" aria-label="Aim">
+          <button class="touch-btn aim" id="touchUpBtn" type="button" aria-label="Aim up">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 14.5L12 8l6.5 6.5"/></svg>
+            <span>Aim up</span>
+          </button>
+          <button class="touch-btn aim" id="touchDownBtn" type="button" aria-label="Aim down">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 9.5L12 16l6.5-6.5"/></svg>
+            <span>Aim down</span>
+          </button>
+        </div>
+        <button class="touch-btn shoot" id="touchShootBtn" type="button" aria-label="Hold to draw the bow. Release to shoot.">
+          <span class="shoot-main" id="touchShootLabel">Hold to shoot</span>
+          <span class="shoot-sub">Release to loose</span>
+        </button>
+      </div>
+
+    </div>
+  </main>
+  <script src="./game.js"></script>
+</body>
+</html>
