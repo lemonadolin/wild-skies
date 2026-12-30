@@ -1,0 +1,9 @@
+{
+  "name": "wild-skies",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A small 2D browser game about hunting birds with a bow and arrow.",
+  "scripts": {
+    "start": "node server.js"
+  }
+}
